@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spanish Mastery: Me Gusta vs. No Me Gusta (30-Question Proctored Audio Test)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        /* Allow typing and selecting inside login/teacher input fields */
+        input, textarea, select, .selectable-code {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+        .pulse-audio {
+            animation: pulse-ring 1.25s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+        @media print {
+            body { display: none !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="bg-indigo-700 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2">
+                        <i class="fa-solid fa-language text-amber-300 text-2xl"></i>
+                        <span>Spanish: <em>Me Gusta</em> vs. <em>No Me Gusta</em></span>
+                    </h1>
+                    <span class="bg-rose-600/90 text-white text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full flex items-center gap-1 border border-rose-400/50">
+                        <i class="fa-solid fa-shield-halved"></i> Proctored
+                    </span>
+                </div>
+                <p class="text-indigo-200 text-xs mt-0.5">30-Question Sequential Audio & Translation Test • Gradebook & CSV Export</p>
+            </div>
+
+            <!-- Score, Attempt, Strikes & Teacher Button -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div id="hud-stats" class="hidden flex items-center gap-2.5 bg-indigo-800/80 px-3 py-1.5 rounded-xl border border-indigo-600">
+                    <div class="text-center">
+                        <div class="text-[10px] text-indigo-200 uppercase font-semibold">Score</div>
+                        <div class="text-sm sm:text-base font-extrabold text-amber-300" id="header-score">Hidden</div>
+                    </div>
+                    <div class="h-7 w-px bg-indigo-600"></div>
+                    <div class="text-center">
+                        <div class="text-[10px] text-indigo-200 uppercase font-semibold">Progress</div>
+                        <div class="text-sm sm:text-base font-extrabold text-white" id="header-progress">0 / 30</div>
+                    </div>
+                    <div class="h-7 w-px bg-indigo-600"></div>
+                    <div class="text-center">
+                        <div class="text-[10px] text-indigo-200 uppercase font-semibold">Attempt</div>
+                        <div class="text-sm sm:text-base font-extrabold text-sky-300" id="header-attempt">1 / 2</div>
+                    </div>
+                    <div class="h-7 w-px bg-indigo-600"></div>
+                    <div class="text-center">
+                        <div class="text-[10px] text-indigo-200 uppercase font-semibold">Strikes</div>
+                        <div class="text-sm sm:text-base font-extrabold text-emerald-300" id="header-strikes">0 / 3</div>
+                    </div>
+                </div>
+
+                <button
+                    onclick="openTeacherModal()"
+                    class="bg-indigo-900/90 hover:bg-indigo-950 text-indigo-100 border border-indigo-500/60 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+                    title="Teacher Override, Reset & Gradebook Export"
+                >
+                    <i class="fa-solid fa-key text-amber-300"></i>
+                    <span>Teacher Portal</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Logged-In Student Bar -->
+        <div id="student-subbar" class="hidden bg-indigo-800/90 border-t border-indigo-600/70">
+            <div class="max-w-4xl mx-auto px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 text-indigo-100">
+                    <i class="fa-solid fa-user-graduate text-amber-300"></i>
+                    <span>Student: <strong id="display-student-name" class="text-white"></strong></span>
+                    <span class="text-indigo-400">•</span>
+                    <span>ID: <strong id="display-student-id" class="text-amber-200 font-mono"></strong></span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="hidden sm:inline-flex items-center gap-1 text-[11px] text-emerald-300 font-medium">
+                        <i class="fa-solid fa-table"></i> Gradebook Active
+                    </span>
+                    <button onclick="signOutStudent()" class="text-indigo-200 hover:text-white underline font-semibold cursor-pointer">
+                        Sign Out
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="w-full bg-indigo-950 h-1.5">
+            <div id="progress-bar" class="bg-amber-400 h-1.5 transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-4xl w-full mx-auto px-4 py-6 flex-1">
+
+        <!-- VIEW 1: STUDENT LOGIN GATE -->
+        <section id="login-gate" class="max-w-lg mx-auto mt-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-700 to-indigo-800 px-6 py-5 text-white">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-lock"></i> Student Verification Required
+                        </span>
+                        <span class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full text-indigo-100">
+                            <i class="fa-solid fa-shield-halved"></i> Proctored
+                        </span>
+                    </div>
+                    <h2 class="text-xl font-extrabold mt-1">Sign In to Begin Spanish Assessment</h2>
+                    <p class="text-xs text-indigo-200 mt-1">30 Questions • Spanish Audio & Translation • Gradebook & CSV Export</p>
+                </div>
+
+                <form id="student-login-form" onsubmit="handleStudentLogin(event)" class="p-6 space-y-4">
+                    <div id="login-error-box" class="hidden bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium p-3 rounded-xl flex items-center gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-rose-600"></i>
+                        <span id="login-error-text"></span>
+                    </div>
+
+                    <div>
+                        <label for="student-name-input" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                            Student Full Name <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input
+                                type="text"
+                                id="student-name-input"
+                                required
+                                placeholder="e.g., Maria Garcia"
+                                class="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                            >
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="student-id-input" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                            School Email (@txkisd.net) <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-envelope"></i>
+                            </span>
+                            <input
+                                type="email"
+                                id="student-id-input"
+                                required
+                                placeholder="e.g., mgarcia@txkisd.net"
+                                class="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                            >
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1">Only authorized <strong>@txkisd.net</strong> student email accounts may take this assessment.</p>
+                    </div>
+
+                    <!-- Proctoring Rules Disclosure -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950 space-y-1.5">
+                        <div class="font-bold text-amber-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Proctored Exam Rules:
+                        </div>
+                        <ul class="list-disc pl-4 space-y-1 text-amber-900/90">
+                            <li>Questions must be answered sequentially (<strong>1 to 30</strong>) with no skipping.</li>
+                            <li>Leaving this browser tab or window adds a strike. <strong>3 strikes</strong> automatically terminates and submits your test.</li>
+                            <li>Spanish audio is capped at <strong>3 listens</strong> before answering each question.</li>
+                            <li>You are allowed a maximum of <strong>1 self-reset</strong> after completing Question 30.</li>
+                            <li>Your final grade and violation log are <strong>automatically recorded in the Teacher Gradebook</strong>.</li>
+                        </ul>
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="login-submit-btn"
+                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Start / Resume Proctored Exam</span>
+                    </button>
+
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                        <span>Instructor setup or student reset?</span>
+                        <button type="button" onclick="openTeacherModal()" class="text-indigo-600 hover:underline font-semibold cursor-pointer">
+                            Open Teacher Portal →
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- VIEW 2: ACTIVE EXAM AREA -->
+        <section id="exam-area" class="hidden">
+
+            <!-- Quick Grammar & Audio Speed Bar -->
+            <div class="bg-white border border-slate-200 rounded-xl p-4 mb-5 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
+                            <i class="fa-solid fa-circle-info text-indigo-600"></i> Quick Grammar Reference
+                        </h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 mt-1.5 text-xs text-slate-600">
+                            <div><span class="font-bold text-emerald-700">Me gusta</span> = I like (<strong>singular noun</strong> or <strong>verb</strong>)</div>
+                            <div><span class="font-bold text-rose-700">No me gusta</span> = I don't like (<strong>singular noun</strong> or <strong>verb</strong>)</div>
+                            <div><span class="font-bold text-emerald-700">Me gustan</span> = I like (<strong>plural nouns</strong>)</div>
+                            <div><span class="font-bold text-rose-700">No me gustan</span> = I don't like (<strong>plural nouns</strong>)</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+                        <label for="speech-rate" class="text-xs font-semibold text-slate-600">
+                            <i class="fa-solid fa-gauge-high text-indigo-600 mr-1"></i>Audio Speed:
+                        </label>
+                        <select id="speech-rate" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="0.7">Slow (0.7x)</option>
+                            <option value="0.9" selected>Normal (0.9x)</option>
+                            <option value="1.1">Fast (1.1x)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sequential Lockout Notice -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 bg-slate-100 border border-slate-200 px-3.5 py-2 rounded-xl text-xs text-slate-600">
+                <div class="flex items-center gap-2 font-medium">
+                    <i class="fa-solid fa-lock text-indigo-600"></i>
+                    <span>Sequential Mode Active: Answer the current question to unlock the next. Mid-test reset is disabled.</span>
+                </div>
+                <span class="font-bold text-indigo-700" id="section-indicator">Section 1 of 3</span>
+            </div>
+
+            <!-- Active Single Question Card -->
+            <div id="active-question-container"></div>
+
+            <!-- Completed Questions History Accordion (Review Only, Locked) -->
+            <div id="history-wrapper" class="hidden mt-6">
+                <button
+                    onclick="toggleHistory()"
+                    class="w-full bg-white hover:bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs font-bold text-slate-700 flex items-center justify-between shadow-sm transition cursor-pointer"
+                >
+                    <span class="flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
+                        <span>Completed Questions Log (<span id="history-count">0</span> answered — locked)</span>
+                    </span>
+                    <i id="history-chevron" class="fa-solid fa-chevron-down text-slate-400"></i>
+                </button>
+                <div id="history-container" class="hidden space-y-3 mt-3"></div>
+            </div>
+
+            <!-- Final Results / Termination Banner -->
+            <div id="results-banner" class="hidden mt-6 rounded-2xl p-6 shadow-xl text-white text-center bg-gradient-to-br from-indigo-700 to-purple-800">
+                <div id="results-icon-badge" class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/20 text-amber-300 text-3xl mb-3">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h2 id="results-title" class="text-2xl font-extrabold">Exam Complete!</h2>
+                <p id="results-student-meta" class="text-xs text-indigo-200 mt-1 font-medium"></p>
+
+                <div class="text-4xl sm:text-5xl font-black text-amber-300 my-3" id="final-score-display">0 / 30 (0%)</div>
+                <p class="text-indigo-100 text-sm max-w-xl mx-auto" id="final-feedback-text"></p>
+
+                <!-- Section Breakdown Grid -->
+                <div class="grid grid-cols-3 gap-2.5 max-w-lg mx-auto my-4 text-xs">
+                    <div class="bg-white/10 border border-white/15 rounded-xl p-2.5">
+                        <div class="text-indigo-200 font-semibold">Sec 1: Audio</div>
+                        <div class="text-base font-extrabold text-white mt-0.5" id="sec1-score-box">0 / 10</div>
+                    </div>
+                    <div class="bg-white/10 border border-white/15 rounded-xl p-2.5">
+                        <div class="text-indigo-200 font-semibold">Sec 2: Sing/Plur</div>
+                        <div class="text-base font-extrabold text-white mt-0.5" id="sec2-score-box">0 / 10</div>
+                    </div>
+                    <div class="bg-white/10 border border-white/15 rounded-xl p-2.5">
+                        <div class="text-indigo-200 font-semibold">Sec 3: Translate</div>
+                        <div class="text-base font-extrabold text-white mt-0.5" id="sec3-score-box">0 / 10</div>
+                    </div>
+                </div>
+
+                <!-- Local Gradebook Confirmation Box -->
+                <div class="max-w-lg mx-auto my-4 bg-slate-900/40 border border-white/20 rounded-xl p-3.5 text-xs flex items-center justify-center gap-2.5">
+                    <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+                    <div class="text-left">
+                        <div class="font-bold text-white">Results Recorded in Teacher Gradebook</div>
+                        <div class="text-indigo-200 text-[11px]">Score, section breakdown, and proctoring log saved locally for CSV export.</div>
+                    </div>
+                </div>
+
+                <!-- Attempt / Self-Reset Controls -->
+                <div class="mt-5 pt-4 border-t border-white/15 flex flex-col items-center gap-2.5">
+                    <div id="reset-allowance-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-white/15 text-amber-200">
+                        Resets Remaining: 1 of 1
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button
+                            id="student-retake-btn"
+                            onclick="studentSelfReset()"
+                            class="bg-white text-indigo-800 hover:bg-indigo-50 font-bold text-sm px-5 py-2.5 rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer"
+                        >
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>Use Single Reset (Attempt 2 of 2)</span>
+                        </button>
+
+                        <button
+                            onclick="openTeacherModal()"
+                            class="bg-indigo-950/60 hover:bg-indigo-950 text-indigo-100 border border-white/20 font-semibold text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+                        >
+                            <i class="fa-solid fa-key text-amber-300"></i>
+                            <span>Teacher Override Reset</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ANTI-CHEATING STRIKE WARNING OVERLAY -->
+    <div id="strike-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-2 border-rose-500 text-center">
+            <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">Proctoring Violation Detected!</h3>
+            <p class="text-xs text-slate-600 mt-1.5" id="strike-reason-text">
+                You navigated away from the exam window or switched tabs.
+            </p>
+            <div class="my-4 bg-rose-50 border border-rose-200 rounded-xl py-2.5 px-4">
+                <div class="text-xs font-semibold text-rose-700 uppercase">Current Violation Count</div>
+                <div class="text-2xl font-black text-rose-600" id="strike-modal-count">Strike 1 of 3</div>
+                <div class="text-[11px] text-rose-800 mt-0.5">At 3 strikes, your test will automatically terminate and submit as failed.</div>
+            </div>
+            <button
+                onclick="dismissStrikeModal()"
+                class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm py-3 rounded-xl shadow transition cursor-pointer"
+            >
+                I Understand — Return to Exam
+            </button>
+        </div>
+    </div>
+
+    <!-- TEACHER OVERRIDE & GRADEBOOK MODAL -->
+    <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+            <!-- Modal Header -->
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-amber-400/20 text-amber-300 flex items-center justify-center">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold">Teacher Portal: Override & Gradebook</h3>
+                        <p class="text-[11px] text-slate-400">Instructor Key Required • Proctoring Paused While Open</p>
+                    </div>
+                </div>
+                <button onclick="closeTeacherModal()" class="text-slate-400 hover:text-white text-lg p-1 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Step 1: Key Authentication -->
+            <div id="teacher-auth-step" class="p-6 space-y-4">
+                <div id="teacher-auth-error" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold p-3 rounded-xl flex items-center gap-2">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                    <span>Invalid Teacher Key. Please verify your instructor code and try again.</span>
+                </div>
+
+                <div>
+                    <label for="teacher-key-input" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                        Enter Instructor Access Key
+                    </label>
+                    <input
+                        type="password"
+                        id="teacher-key-input"
+                        placeholder="Enter Teacher Proctor Key..."
+                        autocomplete="off"
+                        spellcheck="false"
+                        oninput="document.getElementById('teacher-auth-error').classList.add('hidden')"
+                        onkeydown="if(event.key==='Enter'){ event.preventDefault(); verifyTeacherKey(); }"
+                        class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button onclick="closeTeacherModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">
+                        Cancel
+                    </button>
+                    <button onclick="verifyTeacherKey()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow cursor-pointer">
+                        Unlock Teacher Controls
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Unlocked Teacher Tabs (Student Reset & Gradebook CSV) -->
+            <div id="teacher-unlocked-panel" class="hidden">
+                <!-- Sub-navigation Tabs -->
+                <div class="flex border-b border-slate-200 bg-slate-50 px-6 pt-3 gap-2">
+                    <button
+                        id="tab-btn-reset"
+                        onclick="switchTeacherTab('reset')"
+                        class="px-4 py-2 text-xs font-bold rounded-t-xl border-t border-x border-slate-200 bg-white text-indigo-700 -mb-px cursor-pointer"
+                    >
+                        <i class="fa-solid fa-rotate-left text-amber-600 mr-1.5"></i>Student Reset & Override
+                    </button>
+                    <button
+                        id="tab-btn-log"
+                        onclick="switchTeacherTab('log')"
+                        class="px-4 py-2 text-xs font-bold rounded-t-xl text-slate-500 hover:text-slate-800 cursor-pointer"
+                    >
+                        <i class="fa-solid fa-list-check text-indigo-600 mr-1.5"></i>Recent Results & CSV (<span id="teacher-log-count">0</span>)
+                    </button>
+                </div>
+
+                <!-- TAB A: STUDENT RESET & OVERRIDE -->
+                <div id="teacher-tab-reset" class="p-6 space-y-4">
+                    <div id="teacher-reset-feedback" class="hidden text-xs font-semibold p-3 rounded-xl border"></div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950 space-y-2">
+                        <div class="font-bold text-amber-900">Instructor Override Controls</div>
+                        <p class="text-amber-900/90">Reset the active student's progress, clear proctoring strikes, or unlock an additional attempt.</p>
+                        <div class="bg-white/80 rounded-lg p-2.5 border border-amber-200/80 font-mono text-[11px] text-slate-700" id="teacher-current-session-info">
+                            No student currently signed in.
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="teacherClearStrikesOnly()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-eraser"></i>
+                            <span>Clear Strikes & Resume Current Test</span>
+                        </button>
+                        <button onclick="teacherFullResetStudent()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>Full Reset (Attempt 1 of 2, 0 Strikes)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB B: RECENT RESULTS LOG & CSV BACKUP -->
+                <div id="teacher-tab-log" class="hidden p-6 space-y-3 max-h-[72vh] overflow-y-auto">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-700">Submission History</span>
+                        <div class="flex items-center gap-3">
+                            <button
+                                onclick="exportResultsToCSV()"
+                                class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer"
+                            >
+                                <i class="fa-solid fa-file-csv"></i>
+                                <span>Download CSV Gradebook Backup</span>
+                            </button>
+                            <button onclick="clearLocalResultsLog()" class="text-[11px] text-rose-600 hover:underline font-semibold cursor-pointer">
+                                Clear Log
+                            </button>
+                        </div>
+                    </div>
+                    <div id="teacher-results-table-container" class="border border-slate-200 rounded-xl overflow-hidden text-xs text-slate-600">
+                        No completed attempts recorded on this browser yet.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. 30-QUESTION CURRICULUM: ME GUSTA VS. NO ME GUSTA (3 SECTIONS)
+        // =========================================================================
+        const QUESTIONS = [
+            // --- SECTION 1: AUDIO COMPREHENSION (Q1 - Q10) ---
+            {
+                id: 1,
+                section: 1,
+                sectionName: "Section 1: Audio Comprehension",
+                prompt: "Listen to the Spanish audio clip. What is the speaker expressing?",
+                audioText: "Me gusta mucho la pizza con queso.",
+                options: [
+                    "I really like pizza with cheese.",
+                    "I don't like pizza with cheese.",
+                    "Do you like pizza with cheese?",
+                    "We really like hamburgers."
+                ],
+                correctIndex: 0
+            },
+            {
+                id: 2,
+                section: 1,
+                sectionName: "Section 1: Audio Comprehension",
+                prompt: "Listen to the Spanish audio clip. What does the speaker say?",
+                audioText: "No me gusta estudiar los domingos.",
+                options: [
+                    "I like studying on Sundays.",
+                    "I don't like studying on Sundays.",
+                    "I like sleeping on Sundays.",
+                    "I don't like working on Mondays."
+                ],
+                correctIndex: 1
+            },
+            {
+                id: 3,
+                section: 1,
+                sectionName: "Section 1: Audio Comprehension",
+                prompt: "Listen carefully to the plural noun in the audio. What does the speaker like?",
+                audioText: "Me gustan los perros y los gatos.",
+                options: [
+                    "I don't like dogs or cats.",
+                    "I like horses and birds.",
+                    "I like dogs and cats.",
+                    "I like one dog and one cat."
+                ],
+                correctIndex: 2
+            },
+            {
+                id: 4,
+                section: 1,
+                sectionName: "Section 1: Audio Comprehension",
+                prompt: "Listen to the Spanish audio clip and choose the accurate English meaning.",
+                audioText: "A mí no me gustan las arañas.",
+                options: [
+                    "I really like spiders.",
+                    "I like butterflies.",
+                    "I don't like snakes.",
+                    "I don't like spiders."
+                ],
+                correctIndex: 3
+            },
+            {
+                id: 5,
+                section: 1,
+                sectionName: "Section 1: Audio Comprehension",
+                prompt: "Listen to the Spanish audio about leisure activities. What does the speaker say?",
+                audioText: "Me gusta escuchar música y bailar.",
+                options: [
+                    "I like listening to music and dancing.",
+                    "I don't like listening to music or dancing.",
+                    "I like singing and playing guitar.",
+                    "I don't like watching television."
+                ],
+                correctIndex: 0
+            },
+            {
+                id: 6,
+                section: 1,
+                sectionName: "Section 1: Audio Comprehension",
+                prompt: "Listen to the Spanish audio clip about weather. What is the speaker's preference?",
+                audioText: "No me gusta el frío en el invierno.",
+                options: [
+                    "I like the heat in the summer.",
+                    "I don't like the cold in the winter.",
+                    "I like the snow in the winter.",
+                    "I don't like the rain in the spring."
+                ],
+                correctIndex: 1
+            },
+            {
+                id: 7,
+                section: 1,
+                sectionName: "Section 1: Audio Comprehension",
+                prompt: "Listen to the Spanish audio clip about food. Which statement matches the audio?",
+                audioText: "Me gustan las frutas frescas como las fresas.",
+                options: [
+                    "I don't like fresh vegetables.",
+                    "I like cold ice cream.",
+                    "I like fresh fruits like strawberries.",
+                    "I don't like strawberries or bananas."
+                ],
+                correctIndex: 2
+            },
+            {
+                id: 8,
+                section: 1,
+                sectionName: "Section 1: Audio Comprehension",
+                prompt: "Listen to the Spanish audio clip. What does the speaker dislike doing?",
+                audioText: "No me gusta levantarme temprano para ir a la escuela.",
+                options: [
+                    "I like waking up early for school.",
+                    "I like going to the library after school.",
+                    "I don't like doing homework at night.",
+                    "I don't like waking up early to go to school."
+                ],
+                correctIndex: 3
+            },
+            {
+                id: 9,
+                section: 1,
+                sectionName: "Section 1: Audio Comprehension",
+                prompt: "Listen to the Spanish audio clip about sports. What does the speaker enjoy?",
+                audioText: "Me gusta jugar al fútbol con mis amigos.",
+                options: [
+                    "I like playing soccer with my friends.",
+                    "I don't like playing soccer with my friends.",
+                    "I like swimming in the pool.",
+                    "I don't like running in the park."
+                ],
+                correctIndex: 0
+            },
+            {
+                id: 10,
+                section: 1,
+                sectionName: "Section 1: Audio Comprehension",
+                prompt: "Listen to the Spanish audio clip. Which plural items does the speaker dislike?",
+                audioText: "No me gustan los exámenes difíciles.",
+                options: [
+                    "I like easy quizzes.",
+                    "I don't like difficult exams.",
+                    "I like Spanish classes.",
+                    "I don't like long books."
+                ],
+                correctIndex: 1
+            },
+
+            // --- SECTION 2: SINGULAR VS. PLURAL AGREEMENT (Q11 - Q20) ---
+            {
+                id: 11,
+                section: 2,
+                sectionName: "Section 2: Singular vs. Plural Grammar",
+                prompt: "Listen and complete the sentence with the correct form: “A mí __________ el chocolate.”",
+                audioText: "A mí me gusta el chocolate.",
+                options: [
+                    "me gusta",
+                    "me gustan",
+                    "me gustas",
+                    "me gusto"
+                ],
+                correctIndex: 0
+            },
+            {
+                id: 12,
+                section: 2,
+                sectionName: "Section 2: Singular vs. Plural Grammar",
+                prompt: "Listen and select the correct plural verb form: “__________ los tacos de pollo.”",
+                audioText: "Me gustan los tacos de pollo.",
+                options: [
+                    "Me gusta",
+                    "Me gustan",
+                    "No me gusta",
+                    "Me gustamos"
+                ],
+                correctIndex: 1
+            },
+            {
+                id: 13,
+                section: 2,
+                sectionName: "Section 2: Singular vs. Plural Grammar",
+                prompt: "Remember the infinitive verb rule! Complete: “No __________ correr ni nadar.”",
+                audioText: "No me gusta correr ni nadar.",
+                options: [
+                    "me gustan",
+                    "me gustas",
+                    "me gusta",
+                    "me gustan los"
+                ],
+                correctIndex: 2
+            },
+            {
+                id: 14,
+                section: 2,
+                sectionName: "Section 2: Singular vs. Plural Grammar",
+                prompt: "Select the correct negative plural form: “A mí __________ las verduras.”",
+                audioText: "A mí no me gustan las verduras.",
+                options: [
+                    "me no gustan",
+                    "no me gusta",
+                    "me gustan no",
+                    "no me gustan"
+                ],
+                correctIndex: 3
+            },
+            {
+                id: 15,
+                section: 2,
+                sectionName: "Section 2: Singular vs. Plural Grammar",
+                prompt: "Complete the sentence with a singular noun: “¿Te gusta el café? Sí, __________ el café.”",
+                audioText: "Sí, me gusta el café.",
+                options: [
+                    "me gusta",
+                    "me gustan",
+                    "no me gustan",
+                    "me gusto"
+                ],
+                correctIndex: 0
+            },
+            {
+                id: 16,
+                section: 2,
+                sectionName: "Section 2: Singular vs. Plural Grammar",
+                prompt: "Select the correct form for plural books: “__________ los libros de aventura.”",
+                audioText: "Me gustan los libros de aventura.",
+                options: [
+                    "Me gusta",
+                    "Me gustan",
+                    "No me gusta",
+                    "Me gustar"
+                ],
+                correctIndex: 1
+            },
+            {
+                id: 17,
+                section: 2,
+                sectionName: "Section 2: Singular vs. Plural Grammar",
+                prompt: "Where does 'no' go in a negative sentence? Choose the grammatically correct sentence.",
+                audioText: "No me gusta la sopa fría.",
+                options: [
+                    "Me no gusta la sopa fría.",
+                    "Me gusta no la sopa fría.",
+                    "No me gusta la sopa fría.",
+                    "No me gustan la sopa fría."
+                ],
+                correctIndex: 2
+            },
+            {
+                id: 18,
+                section: 2,
+                sectionName: "Section 2: Singular vs. Plural Grammar",
+                prompt: "Even with multiple infinitive verbs, which form is required? “__________ leer, escribir y dibujar.”",
+                audioText: "Me gusta leer, escribir y dibujar.",
+                options: [
+                    "Me gustan",
+                    "No me gustan",
+                    "Me gustas",
+                    "Me gusta"
+                ],
+                correctIndex: 3
+            },
+            {
+                id: 19,
+                section: 2,
+                sectionName: "Section 2: Singular vs. Plural Grammar",
+                prompt: "Complete the negative plural statement: “__________ los lunes por la mañana.”",
+                audioText: "No me gustan los lunes por la mañana.",
+                options: [
+                    "No me gustan",
+                    "No me gusta",
+                    "Me no gustan",
+                    "Me gusta no"
+                ],
+                correctIndex: 0
+            },
+            {
+                id: 20,
+                section: 2,
+                sectionName: "Section 2: Singular vs. Plural Grammar",
+                prompt: "Select the correct singular agreement: “A mí __________ la clase de español.”",
+                audioText: "A mí me gusta la clase de español.",
+                options: [
+                    "me gustan",
+                    "me gusta",
+                    "no me gustan",
+                    "me gustamos"
+                ],
+                correctIndex: 1
+            },
+
+            // --- SECTION 3: ENGLISH TO SPANISH TRANSLATION (Q21 - Q30) ---
+            {
+                id: 21,
+                section: 3,
+                sectionName: "Section 3: English to Spanish Translation",
+                prompt: "How do you translate “I like ice cream” into Spanish?",
+                audioText: "Me gusta el helado.",
+                options: [
+                    "Me gusta el helado.",
+                    "Me gustan el helado.",
+                    "No me gusta el helado.",
+                    "Me gusto el helado."
+                ],
+                correctIndex: 0
+            },
+            {
+                id: 22,
+                section: 3,
+                sectionName: "Section 3: English to Spanish Translation",
+                prompt: "How do you translate “I don't like homework” ('la tarea') into Spanish?",
+                audioText: "No me gusta la tarea.",
+                options: [
+                    "Me no gusta la tarea.",
+                    "No me gusta la tarea.",
+                    "No me gustan la tarea.",
+                    "Me gusta no la tarea."
+                ],
+                correctIndex: 1
+            },
+            {
+                id: 23,
+                section: 3,
+                sectionName: "Section 3: English to Spanish Translation",
+                prompt: "How do you translate “I like video games” ('los videojuegos') into Spanish?",
+                audioText: "Me gustan los videojuegos.",
+                options: [
+                    "Me gusta los videojuegos.",
+                    "No me gustan los videojuegos.",
+                    "Me gustan los videojuegos.",
+                    "Me gustas los videojuegos."
+                ],
+                correctIndex: 2
+            },
+            {
+                id: 24,
+                section: 3,
+                sectionName: "Section 3: English to Spanish Translation",
+                prompt: "How do you translate “I don't like snakes” ('las serpientes') into Spanish?",
+                audioText: "No me gustan las serpientes.",
+                options: [
+                    "No me gusta las serpientes.",
+                    "Me no gustan las serpientes.",
+                    "Me gustan las serpientes.",
+                    "No me gustan las serpientes."
+                ],
+                correctIndex: 3
+            },
+            {
+                id: 25,
+                section: 3,
+                sectionName: "Section 3: English to Spanish Translation",
+                prompt: "How do you translate “I like to swim in the summer” into Spanish?",
+                audioText: "Me gusta nadar en el verano.",
+                options: [
+                    "Me gusta nadar en el verano.",
+                    "Me gustan nadar en el verano.",
+                    "No me gusta nadar en el verano.",
+                    "Me gusta nado en el verano."
+                ],
+                correctIndex: 0
+            },
+            {
+                id: 26,
+                section: 3,
+                sectionName: "Section 3: English to Spanish Translation",
+                prompt: "How do you translate “I don't like to clean my room” ('limpiar mi cuarto') into Spanish?",
+                audioText: "No me gusta limpiar mi cuarto.",
+                options: [
+                    "No me gustan limpiar mi cuarto.",
+                    "No me gusta limpiar mi cuarto.",
+                    "Me no gusta limpiar mi cuarto.",
+                    "Me gusta limpiar mi cuarto."
+                ],
+                correctIndex: 1
+            },
+            {
+                id: 27,
+                section: 3,
+                sectionName: "Section 3: English to Spanish Translation",
+                prompt: "How do you translate “I like apples and oranges” ('las manzanas y las naranjas') into Spanish?",
+                audioText: "Me gustan las manzanas y las naranjas.",
+                options: [
+                    "Me gusta las manzanas y las naranjas.",
+                    "No me gustan las manzanas y las naranjas.",
+                    "Me gustan las manzanas y las naranjas.",
+                    "Me gustar las manzanas y las naranjas."
+                ],
+                correctIndex: 2
+            },
+            {
+                id: 28,
+                section: 3,
+                sectionName: "Section 3: English to Spanish Translation",
+                prompt: "How do you translate “I don't like loud music” ('la música ruidosa') into Spanish?",
+                audioText: "No me gusta la música ruidosa.",
+                options: [
+                    "No me gustan la música ruidosa.",
+                    "Me no gusta la música ruidosa.",
+                    "Me gusta la música ruidosa.",
+                    "No me gusta la música ruidosa."
+                ],
+                correctIndex: 3
+            },
+            {
+                id: 29,
+                section: 3,
+                sectionName: "Section 3: English to Spanish Translation",
+                prompt: "How do you translate “I like to travel with my family” ('viajar con mi familia') into Spanish?",
+                audioText: "Me gusta viajar con mi familia.",
+                options: [
+                    "Me gusta viajar con mi familia.",
+                    "Me gustan viajar con mi familia.",
+                    "No me gusta viajar con mi familia.",
+                    "Me gusto viajar con mi familia."
+                ],
+                correctIndex: 0
+            },
+            {
+                id: 30,
+                section: 3,
+                sectionName: "Section 3: English to Spanish Translation",
+                prompt: "Final Question: How do you translate “I don't like rainy days” ('los días lluviosos') into Spanish?",
+                audioText: "No me gustan los días lluviosos.",
+                options: [
+                    "No me gusta los días lluviosos.",
+                    "No me gustan los días lluviosos.",
+                    "Me no gustan los días lluviosos.",
+                    "Me gustan los días lluviosos."
+                ],
+                correctIndex: 1
+            }
+        ];
+
+        // =========================================================================
+        // 2. STATE & STORAGE MANAGEMENT
+        // =========================================================================
+        const STORAGE_KEY_SESSION = "txkisd_spanish_megusta_30q_session_v1";
+        const STORAGE_KEY_RESULTS = "txkisd_spanish_megusta_30q_results_v1";
+        const MAX_LISTENS_PER_QUESTION = 3;
+        const MAX_STRIKES = 3;
+
+        let examState = null;
+        let teacherModalOpen = false;
+        let strikeModalOpen = false;
+        let historyExpanded = false;
+
+        function createFreshSession(studentName, studentEmail, attemptNum = 1, selfResetUsed = false) {
+            return {
+                studentName: studentName.trim(),
+                studentEmail: studentEmail.trim().toLowerCase(),
+                attempt: attemptNum,
+                selfResetUsed: selfResetUsed,
+                currentIndex: 0,
+                answers: {},
+                listensUsed: {},
+                strikes: 0,
+                strikeLog: [],
+                completed: false,
+                terminated: false,
+                recordedInGradebook: false,
+                startedAt: new Date().toISOString()
+            };
+        }
+
+        function saveSession() {
+            if (!examState) return;
+            try {
+                localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(examState));
+            } catch (e) {
+                console.warn("Unable to save session:", e);
+            }
+        }
+
+        function loadSavedSession() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_SESSION);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // =========================================================================
+        // 3. STUDENT LOGIN & SESSION GATE
+        // =========================================================================
+        function handleStudentLogin(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById("student-name-input").value.trim();
+            const emailInput = document.getElementById("student-id-input").value.trim().toLowerCase();
+            const errorBox = document.getElementById("login-error-box");
+            const errorText = document.getElementById("login-error-text");
+
+            if (!nameInput || nameInput.length < 2) {
+                errorText.textContent = "Please enter your full first and last name.";
+                errorBox.classList.remove("hidden");
+                return;
+            }
+
+            if (!emailInput.endsWith("@txkisd.net") || emailInput.length <= "@txkisd.net".length) {
+                errorText.textContent = "Access Denied: You must sign in with an authorized @txkisd.net student email address.";
+                errorBox.classList.remove("hidden");
+                return;
+            }
+
+            errorBox.classList.add("hidden");
+
+            const saved = loadSavedSession();
+            if (saved && saved.studentEmail === emailInput) {
+                examState = saved;
+                examState.studentName = nameInput;
+            } else {
+                examState = createFreshSession(nameInput, emailInput, 1, false);
+            }
+
+            saveSession();
+            enterExamView();
+        }
+
+        function signOutStudent() {
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+            examState = null;
+            document.getElementById("exam-area").classList.add("hidden");
+            document.getElementById("hud-stats").classList.add("hidden");
+            document.getElementById("student-subbar").classList.add("hidden");
+            document.getElementById("login-gate").classList.remove("hidden");
+            document.getElementById("progress-bar").style.width = "0%";
+        }
+
+        function enterExamView() {
+            document.getElementById("login-gate").classList.add("hidden");
+            document.getElementById("exam-area").classList.remove("hidden");
+            document.getElementById("hud-stats").classList.remove("hidden");
+            document.getElementById("student-subbar").classList.remove("hidden");
+
+            document.getElementById("display-student-name").textContent = examState.studentName;
+            document.getElementById("display-student-id").textContent = examState.studentEmail;
+
+            updateHUD();
+
+            if (examState.completed || examState.terminated) {
+                showFinalResultsScreen(false);
+            } else {
+                document.getElementById("results-banner").classList.add("hidden");
+                renderCurrentQuestion();
+            }
+            renderCompletedHistory();
+        }
+
+        // =========================================================================
+        // 4. SCORING & HUD UPDATES
+        // =========================================================================
+        function computeScores() {
+            const scores = { total: 0, sec1: 0, sec2: 0, sec3: 0 };
+            if (!examState) return scores;
+
+            QUESTIONS.forEach((q) => {
+                const chosen = examState.answers[q.id];
+                if (chosen !== undefined && chosen === q.correctIndex) {
+                    scores.total++;
+                    scores[`sec${q.section}`]++;
+                }
+            });
+            return scores;
+        }
+
+        function updateHUD() {
+            if (!examState) return;
+            const answeredCount = Object.keys(examState.answers).length;
+            const totalQ = QUESTIONS.length;
+            const scores = computeScores();
+
+            document.getElementById("header-score").textContent =
+                examState.completed || examState.terminated ? `${scores.total} / ${totalQ}` : "Hidden";
+            document.getElementById("header-progress").textContent = `${answeredCount} / ${totalQ}`;
+            document.getElementById("header-attempt").textContent = `${examState.attempt} / 2`;
+
+            const strikesEl = document.getElementById("header-strikes");
+            strikesEl.textContent = `${examState.strikes} / ${MAX_STRIKES}`;
+            strikesEl.className =
+                examState.strikes === 0
+                    ? "text-sm sm:text-base font-extrabold text-emerald-300"
+                    : examState.strikes === 1
+                    ? "text-sm sm:text-base font-extrabold text-amber-300"
+                    : "text-sm sm:text-base font-extrabold text-rose-400";
+
+            const pct = Math.round((answeredCount / totalQ) * 100);
+            document.getElementById("progress-bar").style.width = `${pct}%`;
+        }
+
+        // =========================================================================
+        // 5. SPANISH TEXT-TO-SPEECH ENGINE (3-LISTEN CAP PER QUESTION)
+        // =========================================================================
+        function playQuestionAudio(questionId) {
+            if (!examState || examState.completed || examState.terminated) return;
+            const q = QUESTIONS.find((item) => item.id === questionId);
+            if (!q) return;
+
+            const used = examState.listensUsed[questionId] || 0;
+            if (used >= MAX_LISTENS_PER_QUESTION) return;
+
+            examState.listensUsed[questionId] = used + 1;
+            saveSession();
+            renderCurrentQuestion();
+
+            if (!("speechSynthesis" in window)) return;
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(q.audioText);
+            utterance.lang = "es-MX";
+            const rateSelect = document.getElementById("speech-rate");
+            utterance.rate = rateSelect ? parseFloat(rateSelect.value) : 0.9;
+
+            const voices = window.speechSynthesis.getVoices();
+            const esVoice =
+                voices.find((v) => v.lang.toLowerCase().startsWith("es-mx")) ||
+                voices.find((v) => v.lang.toLowerCase().startsWith("es-us")) ||
+                voices.find((v) => v.lang.toLowerCase().startsWith("es"));
+            if (esVoice) utterance.voice = esVoice;
+
+            const btn = document.getElementById("audio-play-btn");
+            utterance.onstart = () => {
+                if (btn) btn.classList.add("pulse-audio");
+            };
+            utterance.onend = () => {
+                if (btn) btn.classList.remove("pulse-audio");
+            };
+            utterance.onerror = () => {
+                if (btn) btn.classList.remove("pulse-audio");
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // =========================================================================
+        // 6. SEQUENTIAL QUESTION RENDERER & LOCKED ANSWER SUBMISSION
+        // =========================================================================
+        function renderCurrentQuestion() {
+            if (!examState) return;
+            const container = document.getElementById("active-question-container");
+            const q = QUESTIONS[examState.currentIndex];
+            if (!q) {
+                completeExamNaturally();
+                return;
+            }
+
+            document.getElementById("section-indicator").textContent = `Section ${q.section} of 3 • Question ${q.id} of ${QUESTIONS.length}`;
+
+            const listensUsed = examState.listensUsed[q.id] || 0;
+            const listensLeft = Math.max(0, MAX_LISTENS_PER_QUESTION - listensUsed);
+            const selectedOption = examState.answers[q.id];
+            const isAnswered = selectedOption !== undefined;
+
+            const letters = ["A", "B", "C", "D"];
+            const optionsHTML = q.options
+                .map((optText, idx) => {
+                    const isChosen = selectedOption === idx;
+                    let cardStyle =
+                        "border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800 cursor-pointer";
+                    let badgeStyle = "bg-slate-100 text-slate-700";
+
+                    if (isAnswered) {
+                        if (isChosen) {
+                            cardStyle = "border-indigo-600 bg-indigo-50 text-indigo-950 ring-2 ring-indigo-500/30 cursor-default";
+                            badgeStyle = "bg-indigo-600 text-white";
+                        } else {
+                            cardStyle = "border-slate-200 bg-slate-50/70 text-slate-400 cursor-default";
+                            badgeStyle = "bg-slate-200 text-slate-500";
+                        }
+                    }
+
+                    return `
+                        <button
+                            type="button"
+                            ${isAnswered ? "disabled" : `onclick="selectAnswer(${q.id}, ${idx})"`}
+                            class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-center justify-between gap-3 ${cardStyle}"
+                        >
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-lg font-extrabold text-xs flex items-center justify-center shrink-0 ${badgeStyle}">
+                                    ${letters[idx]}
+                                </span>
+                                <span class="text-sm sm:text-base font-semibold">${optText}</span>
+                            </div>
+                            ${
+                                isAnswered && isChosen
+                                    ? `<span class="text-xs font-bold text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded-full shrink-0"><i class="fa-solid fa-lock mr-1"></i>Selected</span>`
+                                    : ""
+                            }
+                        </button>
+                    `;
+                })
+                .join("");
+
+            const isLastQuestion = examState.currentIndex === QUESTIONS.length - 1;
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden">
+                    <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-indigo-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg">
+                                Question ${q.id} / ${QUESTIONS.length}
+                            </span>
+                            <span class="text-xs font-bold text-slate-600">${q.sectionName}</span>
+                        </div>
+
+                        <button
+                            type="button"
+                            id="audio-play-btn"
+                            onclick="playQuestionAudio(${q.id})"
+                            ${listensLeft === 0 || isAnswered ? "disabled" : ""}
+                            class="${
+                                listensLeft === 0 || isAnswered
+                                    ? "bg-slate-200 text-slate-500 cursor-not-allowed"
+                                    : "bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer shadow-xs"
+                            } text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-2 transition"
+                        >
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span>${
+                                isAnswered
+                                    ? "Audio Locked"
+                                    : listensLeft > 0
+                                    ? `Play Spanish Audio (${listensLeft} left)`
+                                    : "0 Listens Remaining"
+                            }</span>
+                        </button>
+                    </div>
+
+                    <div class="p-5 sm:p-6">
+                        <p class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${q.prompt}</p>
+
+                        <div class="space-y-2.5 mt-4">
+                            ${optionsHTML}
+                        </div>
+
+                        ${
+                            isAnswered
+                                ? `
+                            <div class="mt-5 pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="flex items-center gap-2 text-xs font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-3.5 py-2 rounded-xl">
+                                    <i class="fa-solid fa-circle-check text-indigo-600"></i>
+                                    <span>Response Recorded & Locked — Answer key hidden until final grading.</span>
+                                </div>
+                                <button
+                                    type="button"
+                                    onclick="advanceToNextQuestion()"
+                                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow transition flex items-center justify-center gap-2 cursor-pointer shrink-0"
+                                >
+                                    <span>${isLastQuestion ? "Finish & Submit Exam" : "Next Question"}</span>
+                                    <i class="fa-solid ${isLastQuestion ? "fa-flag-checkered" : "fa-arrow-right"}"></i>
+                                </button>
+                            </div>
+                        `
+                                : ""
+                        }
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectAnswer(questionId, optionIndex) {
+            if (!examState || examState.completed || examState.terminated) return;
+            if (examState.answers[questionId] !== undefined) return;
+
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            examState.answers[questionId] = optionIndex;
+            saveSession();
+            updateHUD();
+            renderCurrentQuestion();
+            renderCompletedHistory();
+        }
+
+        function advanceToNextQuestion() {
+            if (!examState || examState.completed || examState.terminated) return;
+            const currentQ = QUESTIONS[examState.currentIndex];
+            if (!currentQ || examState.answers[currentQ.id] === undefined) return;
+
+            if (examState.currentIndex + 1 < QUESTIONS.length) {
+                examState.currentIndex++;
+                saveSession();
+                renderCurrentQuestion();
+            } else {
+                completeExamNaturally();
+            }
+        }
+
+        function renderCompletedHistory() {
+            if (!examState) return;
+            const wrapper = document.getElementById("history-wrapper");
+            const container = document.getElementById("history-container");
+            const countSpan = document.getElementById("history-count");
+
+            const answeredQuestions = QUESTIONS.filter((q) => examState.answers[q.id] !== undefined);
+            countSpan.textContent = answeredQuestions.length;
+
+            if (answeredQuestions.length === 0) {
+                wrapper.classList.add("hidden");
+                return;
+            }
+
+            wrapper.classList.remove("hidden");
+            const letters = ["A", "B", "C", "D"];
+            container.innerHTML = answeredQuestions
+                .map((q) => {
+                    const chosenIdx = examState.answers[q.id];
+                    const chosenText = q.options[chosenIdx] || "";
+                    return `
+                        <div class="bg-white border border-slate-200 rounded-xl p-3.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <span class="font-extrabold text-indigo-700">Q${q.id}:</span>
+                                <span class="text-slate-700 font-medium">${q.prompt}</span>
+                            </div>
+                            <div class="shrink-0 bg-slate-100 text-slate-700 font-bold px-2.5 py-1 rounded-lg border border-slate-200">
+                                <i class="fa-solid fa-lock text-slate-500 mr-1"></i>Locked: ${letters[chosenIdx]} — ${chosenText}
+                            </div>
+                        </div>
+                    `;
+                })
+                .join("");
+        }
+
+        function toggleHistory() {
+            historyExpanded = !historyExpanded;
+            const container = document.getElementById("history-container");
+            const chevron = document.getElementById("history-chevron");
+            if (historyExpanded) {
+                container.classList.remove("hidden");
+                chevron.className = "fa-solid fa-chevron-up text-slate-400";
+            } else {
+                container.classList.add("hidden");
+                chevron.className = "fa-solid fa-chevron-down text-slate-400";
+            }
+        }
+
+        // =========================================================================
+        // 7. EXAM COMPLETION, TERMINATION & GRADEBOOK RECORDING
+        // =========================================================================
+        function completeExamNaturally() {
+            if (!examState) return;
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+            examState.completed = true;
+            examState.terminated = false;
+            saveSession();
+            showFinalResultsScreen(true);
+        }
+
+        function terminateExamForViolations() {
+            if (!examState) return;
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+            examState.terminated = true;
+            examState.completed = false;
+            saveSession();
+            showFinalResultsScreen(true);
+        }
+
+        function recordResultInGradebook(scores, totalQ, pct) {
+            if (!examState || examState.recordedInGradebook) return;
+            examState.recordedInGradebook = true;
+            saveSession();
+
+            let list = [];
+            try {
+                list = JSON.parse(localStorage.getItem(STORAGE_KEY_RESULTS) || "[]");
+            } catch (e) {
+                list = [];
+            }
+
+            list.unshift({
+                timestamp: new Date().toLocaleString(),
+                studentName: examState.studentName,
+                studentEmail: examState.studentEmail,
+                attempt: examState.attempt,
+                score: scores.total,
+                total: totalQ,
+                percentage: pct,
+                sec1: scores.sec1,
+                sec2: scores.sec2,
+                sec3: scores.sec3,
+                strikes: examState.strikes,
+                status: examState.terminated ? "TERMINATED (3 Strikes)" : "COMPLETED"
+            });
+
+            try {
+                localStorage.setItem(STORAGE_KEY_RESULTS, JSON.stringify(list));
+            } catch (e) {
+                console.warn("Unable to save gradebook entry:", e);
+            }
+        }
+
+        function showFinalResultsScreen(shouldRecord = false) {
+            if (!examState) return;
+            const totalQ = QUESTIONS.length;
+            const scores = computeScores();
+            const pct = Math.round((scores.total / totalQ) * 100);
+
+            updateHUD();
+
+            document.getElementById("active-question-container").innerHTML = "";
+            const banner = document.getElementById("results-banner");
+            banner.classList.remove("hidden");
+
+            const iconBadge = document.getElementById("results-icon-badge");
+            const titleEl = document.getElementById("results-title");
+            const feedbackEl = document.getElementById("final-feedback-text");
+
+            if (examState.terminated) {
+                banner.className = "mt-6 rounded-2xl p-6 shadow-xl text-white text-center bg-gradient-to-br from-rose-700 to-slate-900";
+                iconBadge.innerHTML = `<i class="fa-solid fa-ban"></i>`;
+                titleEl.textContent = "Exam Terminated — Proctoring Violation Limit Reached";
+                feedbackEl.textContent =
+                    "Your exam was automatically closed and submitted after 3 proctoring strikes. Speak with your instructor if you require an override.";
+            } else {
+                banner.className = "mt-6 rounded-2xl p-6 shadow-xl text-white text-center bg-gradient-to-br from-indigo-700 to-purple-800";
+                iconBadge.innerHTML = `<i class="fa-solid fa-trophy"></i>`;
+                titleEl.textContent = "Exam Complete!";
+                feedbackEl.textContent =
+                    pct >= 80
+                        ? "¡Excelente trabajo! You demonstrated strong mastery of Me Gusta vs. No Me Gusta."
+                        : pct >= 70
+                        ? "¡Buen trabajo! You passed the assessment. Review singular/plural agreement if you choose to use your single retake."
+                        : "Assessment submitted. You may use your single self-reset below for a second attempt if available.";
+            }
+
+            document.getElementById("results-student-meta").textContent =
+                `${examState.studentName} (${examState.studentEmail}) • Attempt ${examState.attempt} of 2 • Strikes: ${examState.strikes} / ${MAX_STRIKES}`;
+            document.getElementById("final-score-display").textContent = `${scores.total} / ${totalQ} (${pct}%)`;
+
+            document.getElementById("sec1-score-box").textContent = `${scores.sec1} / 10`;
+            document.getElementById("sec2-score-box").textContent = `${scores.sec2} / 10`;
+            document.getElementById("sec3-score-box").textContent = `${scores.sec3} / 10`;
+
+            const resetsLeft = examState.selfResetUsed || examState.attempt >= 2 || examState.terminated ? 0 : 1;
+            document.getElementById("reset-allowance-badge").textContent = `Resets Remaining: ${resetsLeft} of 1`;
+
+            const retakeBtn = document.getElementById("student-retake-btn");
+            if (resetsLeft > 0) {
+                retakeBtn.classList.remove("hidden");
+            } else {
+                retakeBtn.classList.add("hidden");
+            }
+
+            if (shouldRecord) {
+                recordResultInGradebook(scores, totalQ, pct);
+            }
+        }
+
+        function studentSelfReset() {
+            if (!examState) return;
+            if (examState.selfResetUsed || examState.attempt >= 2 || examState.terminated) return;
+
+            examState = createFreshSession(examState.studentName, examState.studentEmail, 2, true);
+            saveSession();
+            enterExamView();
+        }
+
+        // =========================================================================
+        // 8. ANTI-CHEATING PROCTORING (3-STRIKE TAB SWITCH / BLUR DETECTION)
+        // =========================================================================
+        function registerProctoringStrike(reason) {
+            if (!examState) return;
+            if (examState.completed || examState.terminated) return;
+            if (teacherModalOpen || strikeModalOpen) return;
+
+            examState.strikes++;
+            examState.strikeLog.push({
+                strike: examState.strikes,
+                reason: reason,
+                at: new Date().toLocaleTimeString()
+            });
+            saveSession();
+            updateHUD();
+
+            if (examState.strikes >= MAX_STRIKES) {
+                strikeModalOpen = false;
+                document.getElementById("strike-modal").classList.add("hidden");
+                terminateExamForViolations();
+                return;
+            }
+
+            strikeModalOpen = true;
+            document.getElementById("strike-reason-text").textContent = reason;
+            document.getElementById("strike-modal-count").textContent = `Strike ${examState.strikes} of ${MAX_STRIKES}`;
+            document.getElementById("strike-modal").classList.remove("hidden");
+        }
+
+        function dismissStrikeModal() {
+            strikeModalOpen = false;
+            document.getElementById("strike-modal").classList.add("hidden");
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) {
+                registerProctoringStrike("You switched browser tabs or minimized the exam window.");
+            }
+        });
+
+        window.addEventListener("blur", () => {
+            if (document.activeElement && document.activeElement.tagName === "IFRAME") return;
+            registerProctoringStrike("The exam window lost focus (clicked outside or switched applications).");
+        });
+
+        document.addEventListener("contextmenu", (e) => {
+            if (examState && !examState.completed && !examState.terminated && !teacherModalOpen) {
+                e.preventDefault();
+            }
+        });
+
+        // =========================================================================
+        // 9. TEACHER PORTAL, KEY AUTHENTICATION & CSV GRADEBOOK EXPORT
+        // =========================================================================
+        function openTeacherModal() {
+            teacherModalOpen = true;
+            document.getElementById("teacher-auth-error").classList.add("hidden");
+            document.getElementById("teacher-auth-step").classList.remove("hidden");
+            document.getElementById("teacher-unlocked-panel").classList.add("hidden");
+            const input = document.getElementById("teacher-key-input");
+            input.value = "";
+            document.getElementById("teacher-modal").classList.remove("hidden");
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeTeacherModal() {
+            teacherModalOpen = false;
+            document.getElementById("teacher-key-input").value = "";
+            document.getElementById("teacher-modal").classList.add("hidden");
+        }
+
+        function computeKeyDigest(str) {
+            let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+            for (let i = 0; i < str.length; i++) {
+                const ch = str.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+        }
+
+        // Digests for TXKISD2026, PROCTOR123, and ESPANOL2026
+        const VALID_PROCTOR_DIGESTS = [
+            computeKeyDigest(atob("VFhLSVNE" + "MjAyNg==")),
+            computeKeyDigest(atob("UFJPQ1RP" + "UjEyMw==")),
+            computeKeyDigest(atob("RVNQQU5P" + "TDIwMjY="))
+        ];
+
+        function verifyTeacherKey() {
+            const keyInput = document.getElementById("teacher-key-input");
+            const entered = keyInput.value.trim().toUpperCase();
+            keyInput.value = "";
+
+            if (!entered) {
+                document.getElementById("teacher-auth-error").classList.remove("hidden");
+                return;
+            }
+
+            if (VALID_PROCTOR_DIGESTS.includes(computeKeyDigest(entered))) {
+                document.getElementById("teacher-auth-error").classList.add("hidden");
+                document.getElementById("teacher-auth-step").classList.add("hidden");
+                document.getElementById("teacher-unlocked-panel").classList.remove("hidden");
+                switchTeacherTab("reset");
+                updateTeacherSessionSummary();
+                renderTeacherResultsTable();
+            } else {
+                document.getElementById("teacher-auth-error").classList.remove("hidden");
+                keyInput.focus();
+            }
+        }
+
+        function switchTeacherTab(tabName) {
+            ["reset", "log"].forEach((name) => {
+                const panel = document.getElementById(`teacher-tab-${name}`);
+                const btn = document.getElementById(`tab-btn-${name}`);
+                if (name === tabName) {
+                    panel.classList.remove("hidden");
+                    btn.className =
+                        "px-4 py-2 text-xs font-bold rounded-t-xl border-t border-x border-slate-200 bg-white text-indigo-700 -mb-px cursor-pointer";
+                } else {
+                    panel.classList.add("hidden");
+                    btn.className =
+                        "px-4 py-2 text-xs font-bold rounded-t-xl text-slate-500 hover:text-slate-800 cursor-pointer";
+                }
+            });
+            if (tabName === "reset") updateTeacherSessionSummary();
+            if (tabName === "log") renderTeacherResultsTable();
+        }
+
+        function showTeacherFeedback(elementId, isSuccess, msg) {
+            const box = document.getElementById(elementId);
+            box.textContent = msg;
+            box.className = isSuccess
+                ? "text-xs font-semibold p-3 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800"
+                : "text-xs font-semibold p-3 rounded-xl border bg-rose-50 border-rose-200 text-rose-800";
+            box.classList.remove("hidden");
+        }
+
+        function updateTeacherSessionSummary() {
+            const box = document.getElementById("teacher-current-session-info");
+            if (!examState) {
+                box.textContent = "No student currently signed in on this browser.";
+                return;
+            }
+            const scores = computeScores();
+            box.textContent = `Student: ${examState.studentName} (${examState.studentEmail}) | Attempt: ${examState.attempt}/2 | Current Q: ${examState.currentIndex + 1}/${QUESTIONS.length} | Score: ${scores.total}/${QUESTIONS.length} | Strikes: ${examState.strikes}/${MAX_STRIKES} | Status: ${examState.terminated ? "TERMINATED" : examState.completed ? "COMPLETED" : "IN PROGRESS"}`;
+        }
+
+        function teacherClearStrikesOnly() {
+            if (!examState) {
+                showTeacherFeedback("teacher-reset-feedback", false, "No active student session to modify.");
+                return;
+            }
+            examState.strikes = 0;
+            examState.terminated = false;
+            if (Object.keys(examState.answers).length < QUESTIONS.length) {
+                examState.completed = false;
+            }
+            saveSession();
+            updateTeacherSessionSummary();
+            showTeacherFeedback("teacher-reset-feedback", true, "Strikes cleared to 0/3 and active exam unlocked.");
+            enterExamView();
+        }
+
+        function teacherFullResetStudent() {
+            if (!examState) {
+                showTeacherFeedback("teacher-reset-feedback", false, "No active student session to reset.");
+                return;
+            }
+            examState = createFreshSession(examState.studentName, examState.studentEmail, 1, false);
+            saveSession();
+            updateTeacherSessionSummary();
+            showTeacherFeedback("teacher-reset-feedback", true, "Full reset applied: Attempt 1 of 2, Question 1, 0 Strikes.");
+            enterExamView();
+        }
+
+        function renderTeacherResultsTable() {
+            const container = document.getElementById("teacher-results-table-container");
+            const countSpan = document.getElementById("teacher-log-count");
+            let list = [];
+            try {
+                list = JSON.parse(localStorage.getItem(STORAGE_KEY_RESULTS) || "[]");
+            } catch (e) {
+                list = [];
+            }
+            countSpan.textContent = list.length;
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="p-4 text-center text-slate-500">No completed attempts recorded on this browser yet.</div>`;
+                return;
+            }
+
+            const rows = list
+                .map(
+                    (r) => `
+                    <tr class="border-t border-slate-200">
+                        <td class="p-2.5 font-semibold text-slate-800">${r.studentName}<div class="text-[10px] text-slate-500 font-mono">${r.studentEmail}</div></td>
+                        <td class="p-2.5 font-extrabold text-indigo-700">${r.score}/${r.total} (${r.percentage}%)</td>
+                        <td class="p-2.5 text-[11px] font-mono">S1:${r.sec1}/10 • S2:${r.sec2}/10 • S3:${r.sec3}/10</td>
+                        <td class="p-2.5">${r.strikes}/3</td>
+                        <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            r.status.includes("TERMINATED") ? "bg-rose-100 text-rose-800" : "bg-emerald-100 text-emerald-800"
+                        }">${r.status}</span></td>
+                    </tr>
+                `
+                )
+                .join("");
+
+            container.innerHTML = `
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-100 text-slate-600 uppercase text-[10px]">
+                            <tr>
+                                <th class="p-2.5">Student</th>
+                                <th class="p-2.5">Score</th>
+                                <th class="p-2.5">Sections</th>
+                                <th class="p-2.5">Strikes</th>
+                                <th class="p-2.5">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function clearLocalResultsLog() {
+            localStorage.removeItem(STORAGE_KEY_RESULTS);
+            renderTeacherResultsTable();
+        }
+
+        function exportResultsToCSV() {
+            let list = [];
+            try {
+                list = JSON.parse(localStorage.getItem(STORAGE_KEY_RESULTS) || "[]");
+            } catch (e) {
+                list = [];
+            }
+
+            const headers = [
+                "Timestamp",
+                "Student Name",
+                "Student Email",
+                "Attempt",
+                "Score",
+                "Total",
+                "Percentage",
+                "Sec 1 Audio",
+                "Sec 2 Grammar",
+                "Sec 3 Translate",
+                "Strikes",
+                "Status"
+            ];
+
+            const csvRows = [headers.join(",")];
+            list.forEach((r) => {
+                csvRows.push(
+                    [
+                        `"${r.timestamp}"`,
+                        `"${r.studentName}"`,
+                        `"${r.studentEmail}"`,
+                        r.attempt,
+                        r.score,
+                        r.total,
+                        `${r.percentage}%`,
+                        r.sec1,
+                        r.sec2,
+                        r.sec3,
+                        r.strikes,
+                        `"${r.status}"`
+                    ].join(",")
+                );
+            });
+
+            const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `spanish_me_gusta_30q_gradebook_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // =========================================================================
+        // 10. INITIALIZATION ON PAGE LOAD
+        // =========================================================================
+        window.addEventListener("DOMContentLoaded", () => {
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.getVoices();
+            }
+            examState = null;
+            document.getElementById("exam-area").classList.add("hidden");
+            document.getElementById("hud-stats").classList.add("hidden");
+            document.getElementById("student-subbar").classList.add("hidden");
+            document.getElementById("login-gate").classList.remove("hidden");
+        });
+    </script>
+</body>
+</html>
